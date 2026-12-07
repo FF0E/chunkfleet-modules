@@ -1,15 +1,159 @@
 # Chunkfleet blueprints
 
-The servers of our Minecraft 26.3 network, as blueprints for [Chunkfleet](https://github.com/FF0E/chunkfleet): a Velocity proxy that every player connects to, a Pumpkin lobby where they land, and game modes on Paper, Purpur or Pumpkin, whichever fits each. Each server is a blueprint, a folder in [blueprints/](blueprints/), and Chunkfleet's agent writes the blueprint's files into the server's folder at every start, with the panel's settings filled in.
+The servers of our Minecraft 26.3 network, as blueprints for [Chunkfleet](https://github.com/FF0E/chunkfleet): a Velocity proxy, the only server players connect to, a Pumpkin lobby where they land, and game modes on Paper, Purpur or Pumpkin, so far the Paper SMP and two test modes. LuckPerms holds the ranks and LibertyBans the bans and mutes, both in MariaDB, so a change made on one server reaches every server, and while the database is down nobody can join.
 
-## Requirements
+## Deploy the network
+
+One Debian 13 machine runs everything: MariaDB, Chunkfleet's panel and agent, and the network's three servers, Velocity, the lobby and the SMP. The commands use `sudo`; as root, leave it out.
+
+### Before you start
+
+- A Debian 13 x86-64 machine with SSH access as root or as a user with sudo, and at least 8 GB of RAM: the SMP may take 4.9 GB, Velocity 1.4 GB and the lobby 256 MB, and MariaDB and the system need the rest.
+- On your computer, this repository and its [build](#build), which makes one zip per blueprint in `dist/`.
+- A Minecraft 26.3 client and your own account for the test.
+
+On a machine with 1 GB of RAM, skip the SMP, give MariaDB the small caches in step 2, and give Velocity 570 MB of memory on its component's page, for a 170 MB heap.
+
+### 1. Chunkfleet
+
+Install Chunkfleet, start its panel, log in and start the machine's agent, as Chunkfleet's README says from [Install](https://github.com/FF0E/chunkfleet/blob/main/README.md#install) to [Add a machine and start its agent](https://github.com/FF0E/chunkfleet/blob/main/README.md#add-a-machine-and-start-its-agent).
+
+### 2. The database
+
+MariaDB from Debian holds the databases `luckperms`, for LuckPerms on Velocity and the SMP, and `libertybans`, for LibertyBans on Velocity. Install it, and give it limits as the servers' units have: a memory limit, a high CPU weight, so a busy machine favours it as it favours Velocity and the lobby, and a low out of memory score, so the kernel ends games and the panel before it.
+
+```bash
+sudo apt update
+sudo apt install mariadb-server
+sudo mkdir -p /etc/systemd/system/mariadb.service.d
+printf '[Service]\nMemoryMax=512M\nCPUWeight=1000\nOOMScoreAdjust=-600\n' | sudo tee /etc/systemd/system/mariadb.service.d/chunkfleet.conf
+sudo systemctl daemon-reload
+sudo systemctl restart mariadb
+```
+
+On a machine with 1 GB of RAM, also give MariaDB small caches, such as a buffer pool of 32 MB instead of 128 MB:
+
+```bash
+printf '[mysqld]\ninnodb_buffer_pool_size = 32M\naria_pagecache_buffer_size = 8M\nkey_buffer_size = 8M\n' | sudo tee /etc/mysql/mariadb.conf.d/60-small.cnf
+sudo systemctl restart mariadb
+```
+
+Create the two databases, and a user for each of the components `velocity` and `smp`, with a random password:
+
+```bash
+sudo mariadb -e 'CREATE DATABASE luckperms; CREATE DATABASE libertybans;'
+P=$(tr -dc A-Za-z0-9 </dev/urandom | head -c 32)
+sudo mariadb <<EOF
+CREATE USER 'velocity'@'127.0.0.1' IDENTIFIED BY '$P';
+GRANT ALL PRIVILEGES ON luckperms.* TO 'velocity'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON libertybans.* TO 'velocity'@'127.0.0.1';
+EOF
+echo "velocity: $P"
+P=$(tr -dc A-Za-z0-9 </dev/urandom | head -c 32)
+sudo mariadb <<EOF
+CREATE USER 'smp'@'127.0.0.1' IDENTIFIED BY '$P';
+GRANT ALL PRIVILEGES ON luckperms.* TO 'smp'@'127.0.0.1';
+EOF
+echo "smp: $P"
+unset P
+```
+
+Copy both passwords now, since MariaDB keeps only hashes of them. They are letters and digits only, because the panel writes them into the plugins' config files as they are. To change one later, run its lines again with `ALTER USER` in place of `CREATE USER` and without the `GRANT` lines, then save the new password on the component's page and restart its server.
+
+### 3. Firewall
+
+Only Velocity's port is open, since the panel and the backends listen on 127.0.0.1.
+
+```bash
+sudo apt install ufw
+sudo ufw allow OpenSSH
+sudo ufw allow 25565/tcp
+sudo ufw enable
+```
+
+Allow OpenSSH before enabling ufw, or you lock yourself out.
+
+### 4. The network on the panel
+
+On the panel's pages:
+
+1. **Settings:** set the network's JDK, OpenJDK 27.0.1.1, to `https://download.java.net/java/GA/jdk27.0.1.1/c3a705caf5044be8aa0b09e62be69b20/4/GPL/openjdk-27.0.1.1_linux-x64_bin.tar.gz`, the JDK's SHA-256 to `82172b79a4e4a8546e2538c525b63e020f419922a5d30f9873bbb832ce95637b`, and the game database address to `127.0.0.1`.
+2. **Blueprints:** upload the zips of `velocity`, `lobby` and `smp` from `dist/`.
+3. **Components:** create the component `velocity` from the blueprint of that name first, since it makes the forwarding secret the other servers need, then `lobby` and `smp` from theirs.
+4. Velocity and the SMP wait for their database passwords, with a notice that names `{{db-password}}`. Save each password from step 2 as the Database password on its component's page.
+
+Within a few minutes the agent fetches the JDK, the servers and their plugins, checks them, and starts all three, which the Instances page shows running. To check the database, search the logs of `velocity-1` and `smp-1`:
+
+```bash
+sudo grep 'Successfully enabled\|Failed to init storage' /var/lib/chunkfleet-agent/instances/velocity-1.log /var/lib/chunkfleet-agent/instances/smp-1.log
+```
+
+It must show LuckPerms' `Successfully enabled` for each server, without a `Failed to init storage implementation` before it, which LuckPerms prints when it cannot log in to MariaDB, as with a wrong password. A log keeps the lines of earlier starts, so after a fix only the newest lines count.
+
+### 5. Test
+
+1. Join the machine's address with a 26.3 client and your own account. You land on the lobby's platform with a compass in the first hotbar slot and your own skin.
+2. Right click with the compass and pick SMP. You arrive in the SMP world, and `/lobby` takes you back.
+3. From your computer, check that the panel's and the backends' ports are closed. Each line must print `closed`:
+
+```bash
+for p in 8080 30066 30067; do timeout 3 bash -c "</dev/tcp/MACHINE/$p" && echo open || echo closed; done
+```
+
+### 6. Ranks
+
+LuckPerms keeps the ranks in MariaDB, so one change applies on Velocity and on the SMP. There are two groups. Every player is in `default`, which may not use Velocity's `/server`, so players change servers only through the lobby menu and `/lobby`. An `admin` may use every command: on Velocity through `*`, given for the proxy only, and on the SMP as an operator, since LuckPerms makes every player with `luckperms.autoop` an operator there. A `*` on the SMP would also turn on switches that plugins keep off even for operators, such as Grim's exemption from its checks. Operators come only from this group, so `/op` no longer works on the SMP. The lobby runs Pumpkin, which has no LuckPerms and no ranks.
+
+Type these lines once into Velocity's console, on the console page of `velocity-1` (Instances, then `velocity-1`):
+
+```
+lpv group default permission set velocity.command.server false
+lpv creategroup admin
+lpv group admin permission set * true server=proxy
+lpv group admin permission set luckperms.autoop true
+```
+
+Each line answers in the console, such as `Set velocity.command.server to false for default in context global.`
+
+To make a player an admin, after they joined once, type `lpv user NAME parent set admin` there, with their name, and `lpv user NAME parent set default` makes them a player again. Use `set`, not `add`: `add` keeps them in `default` too, whose ban on `/server` then wins over the admin's `*`. An admin can type the same lines in the game, with a slash in front. To check, a player in `default` who types `/server smp` stays where they are, while an admin goes to the SMP.
+
+Before real players join, also secure the machine: SSH with keys only, and automatic security updates. Backups are not part of this guide.
+
+### Upgrades
+
+- **A server or a plugin:** change its pin in the blueprint's `blueprint.toml` ([conventions](blueprints/README.md#conventions)), raise the blueprint's `version` and run `make`. Then upload the new zip on the Blueprints page, choose the new version on the component's page, and restart its server on the Instances page.
+- **Java:** check https://jdk.java.net/27 around the third Tuesday of each month, when Oracle publishes security fixes. For a new build, set its address and SHA-256 on the Settings page and in step 4 above, then restart `velocity-1` and `smp-1`.
+- **MariaDB** gets its security updates from Debian with the rest of the system.
+- **Chunkfleet:** upgrade it as its [README](https://github.com/FF0E/chunkfleet/blob/main/README.md#upgrade) says, and move this repository's submodule to the same release, as under [build](#build).
+
+### The database on a machine of its own
+
+With MariaDB on a machine of its own, here `10.0.0.5`, and Velocity and the SMP on `10.0.0.2` and `10.0.0.4`, step 2 changes in three places, and the game database address on the Settings page is `10.0.0.5`:
+
+- **It listens on its private address,** through a file that sorts after Debian's `50-server.cnf` and so survives package upgrades. `sudo ss -ltn | grep 3306` must then show `10.0.0.5:3306`, also after the first reboot, since MariaDB cannot listen on an address that is not up yet when it starts.
+- **Its firewall** admits port 3306 only from the machines that run Velocity and the Paper servers.
+- **Each user** may connect only from its component's machine, such as `'velocity'@'10.0.0.2'` and `'smp'@'10.0.0.4'`, or from a pattern that covers the private network, such as `'velocity'@'10.0.0.%'`.
+
+```bash
+printf '[mysqld]\nbind-address = 10.0.0.5\n' | sudo tee /etc/mysql/mariadb.conf.d/60-private-address.cnf
+sudo systemctl restart mariadb
+sudo apt install ufw
+sudo ufw allow OpenSSH
+sudo ufw allow from 10.0.0.2 to any port 3306 proto tcp
+sudo ufw allow from 10.0.0.4 to any port 3306 proto tcp
+sudo ufw enable
+```
+
+## Development
+
+### Requirements
 
 - **Go** 1.21 or newer, which fetches the release that Chunkfleet's `go.mod` pins by itself, to build `chunkfleet pack`.
 - **A JDK** 25 or newer, in `JAVA_HOME` or on the `PATH`, for the Java plugins.
 - **Rust** through [rustup](https://rustup.rs), with a C linker (`build-essential` on Debian or Ubuntu). rustup installs the compiler and target that each Rust plugin's `rust-toolchain.toml` pins.
 - **GNU Make** and **git**.
 
-## Build
+### Build
 
 ```
 git clone --recurse-submodules https://github.com/FF0E/chunkfleet-blueprint.git
@@ -17,54 +161,16 @@ cd chunkfleet-blueprint
 make
 ```
 
-`make` builds the Java plugins with Gradle and runs their tests, builds each Rust plugin with Cargo, builds `chunkfleet` from the submodule, and packs one zip per blueprint into `dist/`, such as `dist/smp-0.5.0.zip`. A Java plugin's jar lands in `build/libs/` in its folder, such as `blueprints/velocity/build/libs/Proxy.jar`, and the build copies `Base.jar` into `build/base/`, where the Paper blueprints take it. A Rust plugin builds into `target/wasm32-wasip2/release/` in its folder. Gradle asks Maven Central first, which sometimes answers 429 for the Velocity API that only PaperMC's repository holds; a retry a little later works.
+`make` builds the Java plugins with Gradle and runs their tests, builds each Rust plugin with Cargo, builds `chunkfleet` from the submodule, and packs one zip per blueprint into `dist/`, such as `dist/smp-0.5.1.zip`. A Java plugin's jar lands in `build/libs/` in its folder, and the build copies `Base.jar` into `build/base/`, where the Paper blueprints take it; a Rust plugin builds into `target/wasm32-wasip2/release/` in its folder. Gradle asks Maven Central first, which sometimes answers 429 for the Velocity API that only PaperMC's repository holds; a retry a little later works.
 
-Chunkfleet comes from the git submodule `chunkfleet/`, at the commit this repository pins: its base, which our plugins compile in, and `chunkfleet pack`. `make` in `chunkfleet/` builds Chunkfleet's panel and agent at the same commit into `chunkfleet/dist/`, and needs Node.js as well. `git submodule update --remote chunkfleet` moves the submodule to Chunkfleet's newest commit, which a commit here then pins.
+Chunkfleet comes from the git submodule `chunkfleet/`, at the release this repository pins: its base, which our plugins compile in, and `chunkfleet pack`. To move to a new release, check out its tag in `chunkfleet/`, such as with `git -C chunkfleet fetch --tags` and `git -C chunkfleet checkout v0.2.0`, and commit the submodule.
 
-## Layout
+### Layout
 
 | Path | What it holds |
 |---|---|
-| [blueprints/](blueprints/) | One folder per server: Velocity with our plugin Proxy, the lobby with its Rust plugin, the SMP, and two templates for new modes that also serve as test modes |
+| [blueprints/](blueprints/) | One folder per server, and how to write a blueprint and its plugin: the format and our conventions |
 | [plugins/](plugins/) | Our plugins that several blueprints can include, such as [creatures](plugins/creatures/) |
-| [docs/deploy.md](docs/deploy.md) | The runbook that deploys the network on one machine |
-| [docs/database.md](docs/database.md) | The runbook for MariaDB, the one database, which runs no Minecraft server and so has no blueprint |
 | [tools/test-client/](tools/test-client/) | A real Minecraft client on a virtual screen, for testing the network like a player |
 | `chunkfleet/` | Chunkfleet, as a git submodule |
 | `gradle/`, `settings.gradle.kts`, `build.gradle.kts` | The Gradle build of the Java plugins |
-
-## How the parts fit
-
-Players connect to Velocity on port 25565, the only public port, and land in the lobby. The lobby's compass menu lists the modes from the panel's menu view, and a click sends the player through Velocity, which picks an instance of the mode from the panel's registry view ([the views](https://github.com/FF0E/chunkfleet/blob/main/docs/local-api.md#the-views)). Velocity checks every account with Mojang, while the backends run in offline mode and trust Velocity's modern forwarding, signed with the forwarding secret the panel makes. So only Velocity may reach them, and each listens only where Velocity dials it, 127.0.0.1 while everything runs on one machine ([addresses](https://github.com/FF0E/chunkfleet/blob/main/docs/blueprints.md#addresses)). Traffic between Velocity and its backends is unencrypted on every platform, so across machines it belongs on a private network.
-
-LuckPerms holds the ranks and LibertyBans the bans and mutes, both on Velocity, with LuckPerms also on Paper modes and Grim as their anti cheat. They keep their data in MariaDB, so a change made anywhere reaches every server, and while the database is down nobody can join. Pumpkin runs none of these: Velocity's mutes cover Pumpkin servers too, but the lobby has no ranks.
-
-## Conventions
-
-### Blueprints
-
-- Each server is one folder: `blueprint.toml`, `files/`, a short `README.md`, and the source of a plugin of its own beside them ([the format](https://github.com/FF0E/chunkfleet/blob/main/docs/blueprints.md)). Every blueprint, game modes included, goes in `blueprints/`, in a folder named after it.
-- `blueprint.toml` pins the platform build and every third party plugin by address and SHA-256, one `[[download]]` each, under a fixed file name such as `plugins/LuckPerms.jar`, so an upgrade never leaves two jars. LuckPerms and Purpur publish no SHA-256, so compute it with `sha256sum`. Our own builds go in with `[[build]]`. Upgrading means changing the pins and raising the version.
-- The README says what the server is for, its platform and version, its port, what we changed from the defaults and why, and its traps.
-
-### Config files
-
-- Track a config file only when we change it or the server needs it to start, and track it complete, as the server writes it, so a start does not rewrite it.
-- A file from third party software goes in untouched first, and our edits follow in later commits, so `git log --follow -p <file>` shows every change from the default and why. When a platform upgrade changes a default file, its new default goes in the same way, then our edits again.
-- Change a value in the file that owns it. A value that differs per network, machine or instance, and every secret, becomes a `{{placeholder}}` for a setting; anything else stays a plain value.
-
-### Plugins
-
-- Java plugins use only the Paper API and never import `org.purpurmc`, so they run on Paper and Purpur. A Pumpkin plugin is written for Pumpkin, and nothing is ported between platforms.
-- A plugin that belongs to one blueprint lives in its folder and takes its version, which its build file reads from `blueprint.toml`. One that several can include lives in `plugins/<name>/` and keeps its own version, `MAJOR.MINOR.PATCH` without `-SNAPSHOT`, as the base does. Built jars carry no version in their names, such as `Base.jar`.
-- The Gradle build has one wrapper, the versions in `gradle/libs.versions.toml`, with the Paper and Velocity APIs pinned to the builds our servers run, as in the base's own build, so an upgrade changes both, and the shared settings in the convention plugins of `gradle/build-logic/`: `java-conventions` for every Java project, and `paper-conventions`, which adds the Paper API. `settings.gradle.kts` includes every folder with a `build.gradle.kts` in `blueprints/` and `plugins/`, so a new plugin needs no line there, and its own build file is a few lines. A plugin names the base by its module, such as `io.github.ff0e.chunkfleet:base-paper`, never by a path into `chunkfleet/`.
-- One source set per plugin, organized by feature. Logic worth a test lives in plain classes without server calls and is tested with plain JUnit, without mocks; the glue (plugin class, listeners, commands, config, `plugin.yml`) is checked by running the plugin on a test server.
-- Naming: folder and Gradle project in lowercase words joined by hyphens, without "plugin" (`creatures`); the Java package `com.example.<project without hyphens>` until the network has a name; the main class `<Name>Plugin`; the `plugin.yml` name the folder's name in PascalCase, chosen once, since it names the data folder; one lowercase command word that no vanilla command uses; permissions `<plugin>.<node>`, each declared in `plugin.yml`; config keys in lowercase words joined by hyphens.
-- A plugin that runs the base carries the base's core in its own jar, since neither Paper nor Velocity gives a plugin a class path of its own. A Velocity plugin describes itself in a `velocity-plugin.json` written by hand, whose version the build fills in.
-- Code: commands through Paper's command API, never `commands:` in `plugin.yml`; messages as Adventure components, with MiniMessage for text from config; the bundled `config.yml` holds the defaults; checks only at boundaries (config, command input, nullable API results); worlds and entities only on the main thread; comments say why. A new plugin build goes live with a restart, since Paper's `/reload` breaks plugins.
-
-### Rust plugins
-
-- A Pumpkin plugin is a crate of its own in its blueprint's folder: crate versions pinned exactly, `Cargo.lock` in git, the compiler and the `wasm32-wasip2` target pinned in `rust-toolchain.toml`, and built with `cargo build --release --locked`. Pumpkin's docs say `wasm32-wasip3`, but Pumpkin 0.2.2 refuses such a build.
-- A plugin never waits on a call, such as HTTP or a sleep, since Pumpkin's tick waits for a busy plugin, also one registered as not blocking: it starts a request and looks at it each tick, as the [base](https://github.com/FF0E/chunkfleet/blob/main/base/README.md#on-pumpkin) does. It never keeps its state borrowed across a call into Pumpkin's API, which may call back into the plugin.
-- Tests are plain `#[test]` functions, run on the machine's own target with `cargo test --target x86_64-unknown-linux-gnu`, since a WebAssembly test needs a runtime.
