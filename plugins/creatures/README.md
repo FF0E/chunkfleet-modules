@@ -48,10 +48,6 @@ With `renderer: blocks`, the default, a hexbot is 130 block displays on one root
 
 With `renderer: items`, each model file becomes one item built from vanilla block models, and the pieces it cannot draw exactly (skewed plates, the lit eye) stay block displays, so a hexbot is 25 item displays and 24 block displays. Ten walking hexbots without look culling then send one viewer 257 KB/s instead of 733, for 1.8 ms of tick time instead of 4.3; with `straighten-skewed: true`, 26 displays, 112 KB/s and 0.85 ms. To switch it on, add the pack's files to the network's resource pack, then set `renderer: items`.
 
-## Next
-
-In order: view the item renderer in the [test client](../../tools/test-client/); rebuild the hexbot's 8 skewed plates from unskewed pieces in BDEngine, since pieces inside an item cost no entities (26 displays with the curves kept); move the root only every few blocks; chains, such as snakes and tentacles; and an API so game modes spawn and steer creatures. The spider's animated eye and light colours come later. One oddity to check: `/creature clear` found no creatures right after a console spawn with no player online, likely because the driver unloaded with its chunk.
-
 ## Traps
 
 - Display entities cost per moving piece per viewer: about 39 bytes per changed part per update, to every player within 128 blocks. So pieces stay few, ride one root entity, and update every 2 ticks with interpolation; frames of 3 ticks made planted feet slide.
