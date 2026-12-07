@@ -1,0 +1,22 @@
+# The Pumpkin lobby as a blueprint for the panel. files/ holds pumpkin.toml with placeholders.
+name = "lobby"
+version = "0.3.1"
+platform = "pumpkin"
+role = "lobby"
+kept = true
+# Pumpkin with the lobby plugin held about 72 MB in a test; the rest is room for players.
+memory = 256
+start = "./pumpkin"
+
+# The plain x86-64 build, which runs on every x86-64 CPU and needs glibc but no Java.
+[[download]]
+path = "pumpkin"
+url = "https://github.com/Pumpkin-MC/Pumpkin/releases/download/0.2.2%2B26.3-26.60/pumpkin-X64-Linux"
+sha256 = "3755df414cdece664223388a93421c5c674682f5b9264387416b8a9074cd8d59"
+executable = true
+
+# The void world and the compass menu, with Chunkfleet's base from chunkfleet/base/rust/, built from src/ with
+# cargo build --release --locked.
+[[build]]
+path = "plugins/lobby.wasm"
+from = "target/wasm32-wasip2/release/lobby.wasm"

@@ -1,0 +1,11 @@
+name: Creatures
+# Filled in from the version in build.gradle.kts at build time. Keep the token as is.
+version: '@version@'
+main: com.example.creatures.CreaturesPlugin
+api-version: '26.3'
+description: Legged creatures drawn with display entities, each riding an invisible vanilla mob.
+# The /creature command is registered in code through Paper's Brigadier API.
+permissions:
+  creatures.admin:
+    description: Lets a player spawn, move and remove creatures and reload the config.
+    default: op

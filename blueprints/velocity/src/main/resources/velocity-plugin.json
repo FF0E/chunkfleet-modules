@@ -1,0 +1,7 @@
+{
+  "id": "proxy",
+  "name": "Proxy",
+  "version": "@version@",
+  "description": "The network's own plugin on Velocity: the shared base, and routing from the panel's registry view.",
+  "main": "com.example.proxy.ProxyPlugin"
+}

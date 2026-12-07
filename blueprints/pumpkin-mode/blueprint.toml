@@ -1,0 +1,31 @@
+# The template for a game mode on Pumpkin, and the network's test mode. Copy this folder to blueprints/<mode>/ to
+# start a mode, as README.md says. files/ holds pumpkin.toml with placeholders.
+name = "pumpkin-mode"
+version = "0.1.0"
+platform = "pumpkin"
+role = "mode"
+# A fresh copy at every start, so its component runs on demand: its instances come and go with the players.
+kept = false
+# Pumpkin with the template held about 200 MB of its own memory and 75 MB of its program with one test player, at
+# the test client's view distance of 6 chunks; the rest is room for more players and wider views.
+memory = 512
+start = "./pumpkin"
+
+# The plain x86-64 build, as for the lobby.
+[[download]]
+path = "pumpkin"
+url = "https://github.com/Pumpkin-MC/Pumpkin/releases/download/0.2.2%2B26.3-26.60/pumpkin-X64-Linux"
+sha256 = "3755df414cdece664223388a93421c5c674682f5b9264387416b8a9074cd8d59"
+executable = true
+
+# The template's plugin, with Chunkfleet's base from chunkfleet/base/rust/, built from src/ with
+# cargo build --release --locked.
+[[build]]
+path = "plugins/pumpkin-mode.wasm"
+from = "target/wasm32-wasip2/release/pumpkin_mode.wasm"
+
+[settings]
+round-length = { default = 60, label = "Round length", help = "Seconds from the first player's arrival to the end of the round, when the players go to the lobby and the instance goes. The base hands it over live." }
+# The mode's entry in the lobby menu. No placeholder uses them, so a change needs no restart.
+menu-label = { default = "Pumpkin mode", label = "Menu label", help = "The mode's name in the lobby menu." }
+menu-icon = { default = "carved_pumpkin", label = "Menu icon", help = "The item the lobby menu shows for the mode, such as carved_pumpkin." }

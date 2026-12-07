@@ -1,0 +1,3 @@
+[submodule "chunkfleet"]
+	path = chunkfleet
+	url = ../chunkfleet.git

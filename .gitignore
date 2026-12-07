@@ -1,0 +1,11 @@
+# Build output
+/dist/
+.gradle/
+.kotlin/
+build/
+target/
+
+# Jars and plugins outside the build folders
+*.jar
+!gradle-wrapper.jar
+*.wasm

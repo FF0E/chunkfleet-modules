@@ -1,0 +1,16 @@
+[package]
+name = "pumpkin-mode"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# Full version string: 0.2.1+26.3-26.51. Cargo ignores the build metadata, so pin the plain version.
+pumpkin-plugin-api = "=0.2.1"
+# The shared base: status, live settings, console lines and the drain, through the agent's local API.
+base = { package = "chunkfleet-base", path = "../../chunkfleet/base/rust" }
+
+[profile.release]
+lto = true

@@ -1,0 +1,48 @@
+# The Velocity proxy as a blueprint for the panel. files/ holds its config files with placeholders.
+name = "velocity"
+version = "0.6.1"
+platform = "velocity"
+role = "proxy"
+kept = true
+# A 1024 MB heap plus 400 MB beside it: the JVM's own memory, which grows with the machine's CPUs (about 160 MB on
+# one, 280 MB on four), and the JDK and jars it runs from, whose file cache a unit's memory limit also counts.
+memory = 1424
+java-overhead = 400
+# JVM flags from https://docs.papermc.io/velocity/getting-started/, minus -XX:+ParallelRefProcEnabled, which Java 27
+# removed, and minus -XX:+AlwaysPreTouch, which takes the whole heap at once even on a small machine.
+start = "{{java}} -Xms{{heap}}M -Xmx{{heap}}M -XX:+UseG1GC -XX:G1HeapRegionSize=4M -XX:+UnlockExperimentalVMOptions -XX:MaxInlineLevel=15 -jar velocity.jar"
+
+[env]
+# Velocity reads its forwarding secret from here before it looks for forwarding-secret-file.
+VELOCITY_FORWARDING_SECRET = "{{forwarding-secret}}"
+
+[[download]]
+path = "velocity.jar"
+url = "https://fill-data.papermc.io/v1/objects/0844bcabdcdb4f5b875906fd4c3365bc1bb76918e42bc595ed88ad195258dd75/velocity-4.3.1-45.jar"
+sha256 = "0844bcabdcdb4f5b875906fd4c3365bc1bb76918e42bc595ed88ad195258dd75"
+
+[[download]]
+path = "plugins/LuckPerms.jar"
+url = "https://download.luckperms.net/1680/velocity/LuckPerms-Velocity-5.5.93.jar"
+sha256 = "5d34a942539bd547943b84b48e0da23ec7ab082641aeaa24b63a6a4ac5795d89"
+
+[[download]]
+path = "plugins/LibertyBans.jar"
+url = "https://github.com/A248/LibertyBans/releases/download/1.2.0-M1/LibertyBans_Release-1.2.0-M1.jar"
+sha256 = "0ffc1ebea7ef753a10a04a9f462c52c8815a43ae0eac716f474fe9655b389951"
+
+# Our own plugin with the shared base, built from src/ by the network's Gradle build.
+[[build]]
+path = "plugins/Proxy.jar"
+from = "build/libs/Proxy.jar"
+
+[settings]
+bind = { default = "0.0.0.0:25565", label = "Address and port for players", help = "The only public port. The panel never hands it to another instance on the machine." }
+online-mode = { default = true, label = "Online mode", help = "true or false. Keep true: Velocity then checks every account with Mojang. false lets the offline test client join a test network, never a real one." }
+forwarding-secret = { secret = true, label = "Forwarding secret", help = "Made by the panel, and handed to every server. Leave it empty for a new one, then restart every server." }
+db-user = { default = "velocity", secret = true, label = "Database user", help = "This component's MariaDB user for LuckPerms and LibertyBans, made with the database runbook." }
+db-password = { secret = true, label = "Database password", help = "The password of the database user." }
+# The panel reads these two to choose the address Velocity dials for the servers on each machine. No placeholder uses
+# them, so a change needs no restart of Velocity.
+backend-network = { label = "Backend network", help = "A network such as 10.0.0.0/16. The servers on every other machine than Velocity's listen on the address their agent reported inside it, and Velocity dials them there. Not needed while every server runs on Velocity's machine, where they use 127.0.0.1." }
+backend-addresses = { label = "Fixed backend addresses", help = "Machines whose servers Velocity dials at an address you choose, an IP address or a host name, such as games-2=10.0.0.7 games-3=games-3.internal. It wins over the backend network. Velocity's own machine always uses 127.0.0.1." }

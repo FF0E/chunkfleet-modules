@@ -1,0 +1,42 @@
+# The Paper SMP as a blueprint for the panel. files/ holds its config files with placeholders.
+name = "smp"
+version = "0.5.0"
+platform = "paper"
+role = "mode"
+kept = true
+# A 4096 MB heap plus 900 MB beside it: the JVM's own memory, which grows with the machine's CPUs (about 690 MB on
+# four with one player), and the jars it runs from, whose file cache a unit's memory limit also counts.
+memory = 4996
+java-overhead = 900
+# Paper's start script generator (https://docs.papermc.io/misc/tools/start-script-gen/) says to try no GC flags first
+# on Java 17 and newer. Equal -Xms and -Xmx, as in Paper's getting started command.
+start = "{{java}} -Xms{{heap}}M -Xmx{{heap}}M -jar paper.jar --nogui"
+
+[[download]]
+path = "paper.jar"
+url = "https://fill-data.papermc.io/v1/objects/0cea5c31971b552f794b173d1fdef0f90719ad5ecb70b57c1acda9abb528f04c/paper-26.3-264.jar"
+sha256 = "0cea5c31971b552f794b173d1fdef0f90719ad5ecb70b57c1acda9abb528f04c"
+
+[[download]]
+path = "plugins/LuckPerms.jar"
+url = "https://download.luckperms.net/1680/bukkit/loader/LuckPerms-Bukkit-5.5.93.jar"
+sha256 = "3084c03798b6a994eb2b49ed80948fc6e2e7b17286876c150be629aa22ba7747"
+
+[[download]]
+path = "plugins/GrimAC.jar"
+url = "https://cdn.modrinth.com/data/LJNGWSvH/versions/ffdTOsfX/grimac-bukkit-2.3.75-f319e16.jar"
+sha256 = "9d1f5b33ea0803793b3f75382c30dc6461fc12be29c97fa0a85c7bf9fb59c6a1"
+
+# The shared base, which the network's Gradle build copies into build/base/: status, live settings and console lines.
+[[build]]
+path = "plugins/Base.jar"
+from = "../../build/base/Base.jar"
+
+[settings]
+max-players = { default = 20, label = "Players at most", help = "The base sets it live, without a restart. Paper refuses players beyond it." }
+# The SMP's entry in the lobby menu, which the panel reads for the menu view. No placeholder uses them, so a change
+# needs no restart.
+menu-label = { default = "SMP", label = "Menu label", help = "The SMP's name in the lobby menu." }
+menu-icon = { default = "grass_block", label = "Menu icon", help = "The item the lobby menu shows for the SMP, such as grass_block." }
+db-user = { default = "smp", secret = true, label = "Database user", help = "This component's MariaDB user for LuckPerms, made with the database runbook." }
+db-password = { secret = true, label = "Database password", help = "The password of the database user." }
