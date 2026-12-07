@@ -1,6 +1,6 @@
 # The Velocity proxy as a blueprint for the panel. files/ holds its config files with placeholders.
 name = "velocity"
-version = "0.6.1"
+version = "0.6.2"
 platform = "velocity"
 role = "proxy"
 kept = true
@@ -40,7 +40,7 @@ from = "build/libs/Proxy.jar"
 bind = { default = "0.0.0.0:25565", label = "Address and port for players", help = "The only public port. The panel never hands it to another instance on the machine." }
 online-mode = { default = true, label = "Online mode", help = "true or false. Keep true: Velocity then checks every account with Mojang. false lets the offline test client join a test network, never a real one." }
 forwarding-secret = { secret = true, label = "Forwarding secret", help = "Made by the panel, and handed to every server. Leave it empty for a new one, then restart every server." }
-db-user = { default = "velocity", secret = true, label = "Database user", help = "This component's MariaDB user for LuckPerms and LibertyBans, made with the database runbook." }
+db-user = { default = "velocity", secret = true, label = "Database user", help = "This component's MariaDB user for LuckPerms and LibertyBans, made by hand." }
 db-password = { secret = true, label = "Database password", help = "The password of the database user." }
 # The panel reads these two to choose the address Velocity dials for the servers on each machine. No placeholder uses
 # them, so a change needs no restart of Velocity.

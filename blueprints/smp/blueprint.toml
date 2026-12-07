@@ -1,6 +1,6 @@
 # The Paper SMP as a blueprint for the panel. files/ holds its config files with placeholders.
 name = "smp"
-version = "0.5.0"
+version = "0.5.1"
 platform = "paper"
 role = "mode"
 kept = true
@@ -38,5 +38,5 @@ max-players = { default = 20, label = "Players at most", help = "The base sets i
 # needs no restart.
 menu-label = { default = "SMP", label = "Menu label", help = "The SMP's name in the lobby menu." }
 menu-icon = { default = "grass_block", label = "Menu icon", help = "The item the lobby menu shows for the SMP, such as grass_block." }
-db-user = { default = "smp", secret = true, label = "Database user", help = "This component's MariaDB user for LuckPerms, made with the database runbook." }
+db-user = { default = "smp", secret = true, label = "Database user", help = "This component's MariaDB user for LuckPerms, made by hand." }
 db-password = { secret = true, label = "Database password", help = "The password of the database user." }
