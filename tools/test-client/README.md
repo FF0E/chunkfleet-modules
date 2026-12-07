@@ -27,9 +27,9 @@ pkill -f KnotClient                                                      # stop 
 
 ## Joining a test network
 
-The client logs in offline. Run the network as the [deploy runbook](../../docs/deploy.md) says, then set the `velocity` component's `online-mode` setting to `false`, on its page or with `PATCH /v1/components/velocity` and `{"settings":{"online-mode":"false"}}`, and restart `velocity-1`. Clear the setting after the test, since offline mode lets anyone join as anyone.
+The client logs in offline. Run the network as the [deploy guide](../../README.md#deploy-the-network) says, then set the `velocity` component's `online-mode` setting to `false`, on its component's page, and restart `velocity-1`. Clear the setting after the test, since offline mode lets anyone join as anyone.
 
-Paper lets the client join but turns its chat off, because the client has no signed profile key, so chat tests on Paper wait for a setting for `enforce-secure-profile=false` in the SMP's blueprint; Velocity's commands, such as `/lobby`, still work. With unsigned chat, Velocity drops a muted player's message instead of disconnecting the player. Online login, skins and signed chat need a real account.
+Paper lets the client join but turns its chat off, because the client has no signed profile key, unless the server's `enforce-secure-profile` is false; Velocity's commands, such as `/lobby`, still work. With unsigned chat, Velocity drops a muted player's message instead of disconnecting the player. Online login, skins and signed chat need a real account.
 
 ## Versions
 

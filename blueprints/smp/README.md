@@ -5,7 +5,7 @@ A plain survival world behind the proxy, the network's first game mode, which pl
 - **Platform:** Paper 26.3 build 264, pinned in `blueprint.toml`, on the network's JDK from the panel.
 - **Port:** the next free one of its machine's range, on the address where Velocity dials it, so only Velocity reaches it.
 - **Our plugins:** Base 0.1.2, [Chunkfleet's base](https://github.com/FF0E/chunkfleet/blob/main/base/README.md#on-paper-and-purpur), packed as `plugins/Base.jar`: it reports the SMP's status, sets its player limit live, runs console lines, and sends the players to the lobby before a stop.
-- **Other plugins:** LuckPerms 5.5.93 for ranks, with its data in the [database](../../docs/database.md), and Grim 2.3.75-f319e16 for anti cheat, pinned in `blueprint.toml`.
+- **Other plugins:** LuckPerms 5.5.93 for ranks, with its data in the [database](../../README.md#2-the-database), and Grim 2.3.75-f319e16 for anti cheat, pinned in `blueprint.toml`.
 - **EULA:** deploying this server means accepting the [Minecraft EULA](https://aka.ms/MinecraftEULA), because `eula.txt` says `eula=true`. Paper does not start otherwise.
 
 ## Changes from the defaults
@@ -28,7 +28,7 @@ A plain survival world behind the proxy, the network's first game mode, which pl
 | `plugins/LuckPerms/config.yml` `data.password` | `''` → `'{{db-password}}'` | The component's secret setting |
 | `plugins/LuckPerms/config.yml` `maximum-pool-size` and `minimum-idle` | `10` and `10` → `4` and `4` | Game instances keep few database connections, so many of them do not exhaust the database |
 | `plugins/LuckPerms/config.yml` `auto-install-translations` | `true` → `false` | It downloads and updates translation files without a pin. Messages stay in English |
-| `plugins/LuckPerms/config.yml` `auto-op` | `false` → `true` | Admins become operators through `luckperms.autoop` ([ranks](../../docs/deploy.md#6-ranks)), as LuckPerms recommends over `*`, which would also turn on switches that plugins keep off for operators, such as Grim's exemption from its checks. `/op` and `/deop` no longer work |
+| `plugins/LuckPerms/config.yml` `auto-op` | `false` → `true` | Admins become operators through `luckperms.autoop` ([ranks](../../README.md#6-ranks)), as LuckPerms recommends over `*`, which would also turn on switches that plugins keep off for operators, such as Grim's exemption from its checks. `/op` and `/deop` no longer work |
 | `plugins/GrimAC/config.yml` `check-for-updates` | `true` → `false` | Versions are pinned in `blueprint.toml` |
 | `eula.txt` `eula` | `false` → `true` | Paper starts only with the EULA accepted |
 
