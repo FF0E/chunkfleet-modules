@@ -5,7 +5,7 @@ One Debian 13 machine runs everything: MariaDB, Chunkfleet's panel and agent, an
 ## Before you start
 
 - One Debian 13 x86-64 machine with SSH access as root or as a user with sudo, and at least 8 GB of RAM: the SMP may take 4.9 GB, Velocity 1.4 GB and the lobby 256 MB, and MariaDB and the system need the rest.
-- On your computer, this repository and its build: `make` makes one zip per blueprint in `dist/`, and `make` in `chunkfleet/` makes Chunkfleet's panel and agent in `chunkfleet/dist/` ([README](../README.md#build)).
+- On your computer, this repository and its build: `make` makes one zip per blueprint in `dist/` ([README](../README.md#build)).
 - A Minecraft 26.3 client and your own account for the test.
 
 On a machine with 1 GB of RAM, skip the SMP, use the database runbook's settings for 1 GB, and give Velocity `"memory":570` when you create it in step 4, for a 170 MB heap.
@@ -30,7 +30,7 @@ Allow OpenSSH before enabling ufw, or you lock yourself out.
 
 ## 3. Chunkfleet
 
-Install the panel and the agent with steps 1 to 3 of Chunkfleet's [install guide](https://github.com/FF0E/chunkfleet/blob/main/docs/install.md), with the programs and units from `chunkfleet/dist/`, and copy the zips from `dist/` to the machine as well. Keep the shell with `api` from its step 2 for the steps below.
+Install the panel and the agent from Chunkfleet's latest release with steps 1 to 3 of its [install guide](https://github.com/FF0E/chunkfleet/blob/main/docs/install.md), and copy the zips from `dist/` to the machine as well. Keep the shell with `api` from its step 2 for the steps below.
 
 ## 4. The network's settings, the blueprints and the components
 
@@ -106,4 +106,4 @@ Daily work happens on the panel's pages, as Chunkfleet's install guide describes
 
 - **A server or a plugin:** change its pin in the blueprint's `blueprint.toml` ([pins](../README.md#blueprints)), raise its `version`, run `make`, and upload the new zip and choose the new version, as Chunkfleet's install guide says under [upgrades](https://github.com/FF0E/chunkfleet/blob/main/docs/install.md#upgrades).
 - **Java:** check https://jdk.java.net/27 around the third Tuesday of each month, when Oracle publishes security fixes. For a new build, change its address and SHA-256 in step 4 of this runbook, set them on the Settings page or with that step's command, and restart `velocity-1` and `smp-1`.
-- **Chunkfleet:** move the submodule to a newer commit ([README](../README.md#build)), run `make` in `chunkfleet/`, and install the new programs as Chunkfleet's install guide says under [upgrades](https://github.com/FF0E/chunkfleet/blob/main/docs/install.md#upgrades).
+- **Chunkfleet:** install its newest release as Chunkfleet's install guide says under [upgrades](https://github.com/FF0E/chunkfleet/blob/main/docs/install.md#upgrades). Move the submodule to that release's tag ([README](../README.md#build)), so the blueprints build on the same base and `chunkfleet pack`.
