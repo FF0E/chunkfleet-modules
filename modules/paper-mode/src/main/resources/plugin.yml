@@ -1,5 +1,5 @@
 name: PaperMode
-# Filled in from the version in blueprint.toml at build time. Keep the token as is.
+# Filled in from the version in module.toml at build time. Keep the token as is.
 version: '@version@'
 main: com.example.papermode.PaperModePlugin
 api-version: '26.3'

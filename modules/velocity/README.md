@@ -2,11 +2,11 @@
 
 The network's front door. Every player connects here, and Velocity sends them on to the lobby and the game modes.
 
-- **Platform:** Velocity 4.3.1 build 45, pinned in `blueprint.toml`.
+- **Platform:** Velocity 4.3.1 build 45, pinned in `module.toml`.
 - **Port:** its `bind` setting, 0.0.0.0:25565 by default, the only public port.
 - **Online mode:** on, from its `online-mode` setting, so Velocity checks every account with Mojang. Only a test network sets it to false, for the offline [test client](../../tools/test-client/), since without it anyone could join as anyone.
-- **Our plugin:** Proxy, built from [src/](src/) with the Velocity layer of [Chunkfleet's base](https://github.com/FF0E/chunkfleet/blob/main/base/README.md#on-velocity), and packed as `plugins/Proxy.jar`. It routes the players, reports Velocity's players to the panel, runs console lines, and raises a notice when Velocity cannot connect to a server or a server refuses a login. It takes the blueprint's version, and its id is `proxy`, since Velocity registers itself as the plugin `velocity`.
-- **Other plugins:** LuckPerms 5.5.93 for ranks and LibertyBans 1.2.0-M1 for bans and mutes, pinned in `blueprint.toml`, with their data in the [database](../../README.md#2-the-database). Velocity drops a muted player's message before it reaches a server, and since real accounts sign their messages, it also disconnects the player.
+- **Our plugin:** Proxy, built from [src/](src/) with the Velocity layer of [Chunkfleet's base](https://github.com/FF0E/chunkfleet/blob/main/base/README.md#on-velocity), and packed as `plugins/Proxy.jar`. It routes the players, reports Velocity's players to the panel, runs console lines, and raises a notice when Velocity cannot connect to a server or a server refuses a login. It takes the module's version, and its id is `proxy`, since Velocity registers itself as the plugin `velocity`.
+- **Other plugins:** LuckPerms 5.5.93 for ranks and LibertyBans 1.2.0-M1 for bans and mutes, pinned in `module.toml`, with their data in the [database](../../README.md#2-the-database). Velocity drops a muted player's message before it reaches a server, and since real accounts sign their messages, it also disconnects the player.
 
 ## Routing
 
@@ -34,9 +34,9 @@ A player sent to a mode without such an instance waits where they are while one 
 | `plugins/libertybans/sql.yml` `auth-details` `host`, `database`, `user` | `'localhost'`, `'bans'`, `'defaultuser'` → `'{{db-address}}'`, `'libertybans'`, `'{{db-user}}'` | As for LuckPerms |
 | `plugins/libertybans/sql.yml` `auth-details` `password` | `'defaultpass'` → `'{{db-password}}'` | The component's secret setting |
 
-## Blueprint
+## Module
 
-[blueprint.toml](blueprint.toml) holds the pinned jars as downloads, our plugin as a build, and Velocity's JVM flags as the start line, with the heap from the memory setting (1024 MB by default) and without pre touch. The panel's forwarding secret goes in the `VELOCITY_FORWARDING_SECRET` environment variable, which Velocity reads before `forwarding-secret-file`, so it writes no `forwarding.secret` file. Its settings `bind`, `online-mode`, `forwarding-secret`, which the panel makes, and the database user and password each fill a placeholder, so each applies at the next start. Two more, `backend-network` and `backend-addresses`, fill none: the panel reads them to choose the [address](https://github.com/FF0E/chunkfleet/blob/main/docs/architecture.md#53-the-registry-velocity-and-the-lobby) Velocity dials for the servers on each machine, so a change needs no restart of Velocity. On their first start, LuckPerms and LibertyBans download a few libraries of their own, checked against checksums they carry, so a fresh instance needs internet once.
+[module.toml](module.toml) holds the pinned jars as downloads, our plugin as a build, and Velocity's JVM flags as the start line, with the heap from the memory setting (1024 MB by default) and without pre touch. The panel's forwarding secret goes in the `VELOCITY_FORWARDING_SECRET` environment variable, which Velocity reads before `forwarding-secret-file`, so it writes no `forwarding.secret` file. Its settings `bind`, `online-mode`, `forwarding-secret`, which the panel makes, and the database user and password each fill a placeholder, so each applies at the next start. Two more, `backend-network` and `backend-addresses`, fill none: the panel reads them to choose the [address](https://github.com/FF0E/chunkfleet/blob/main/docs/architecture.md#53-the-registry-velocity-and-the-lobby) Velocity dials for the servers on each machine, so a change needs no restart of Velocity. On their first start, LuckPerms and LibertyBans download a few libraries of their own, checked against checksums they carry, so a fresh instance needs internet once.
 
 ## Traps
 

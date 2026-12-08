@@ -8,8 +8,8 @@ dependencyResolutionManagement {
 rootProject.name = "chunkfleet-blueprint"
 
 // Every folder with a build.gradle.kts in these folders is a project named by its path (plugins/creatures is
-// :plugins:creatures), so a new blueprint or plugin needs no line here.
-for (top in listOf("blueprints", "plugins")) {
+// :plugins:creatures), so a new module or plugin needs no line here.
+for (top in listOf("modules", "plugins")) {
     file(top).walk().maxDepth(1)
         .filter { it.resolve("build.gradle.kts").isFile }
         .forEach { include(it.relativeTo(rootDir).invariantSeparatorsPath.replace('/', ':')) }

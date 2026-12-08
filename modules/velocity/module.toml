@@ -1,4 +1,4 @@
-# The Velocity proxy as a blueprint for the panel. files/ holds its config files with placeholders.
+# The Velocity proxy as a module for the panel. files/ holds its config files with placeholders.
 name = "velocity"
 version = "0.6.2"
 platform = "velocity"

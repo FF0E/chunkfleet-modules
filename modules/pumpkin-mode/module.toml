@@ -1,4 +1,4 @@
-# The template for a game mode on Pumpkin, and the network's test mode. Copy this folder to blueprints/<mode>/ to
+# The template for a game mode on Pumpkin, and the network's test mode. Copy this folder to modules/<mode>/ to
 # start a mode, as README.md says. files/ holds pumpkin.toml with placeholders.
 name = "pumpkin-mode"
 version = "0.1.0"

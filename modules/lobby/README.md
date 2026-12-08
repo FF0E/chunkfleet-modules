@@ -2,7 +2,7 @@
 
 Where every player lands: a void world with a small stone platform and a compass that opens a menu of the game modes. There is no fallback server, so while the lobby is down nobody can join.
 
-- **Platform:** Pumpkin 0.2.2+26.3-26.60, the plain x86-64 build `pumpkin-X64-Linux`, pinned in `blueprint.toml`. It runs on every x86-64 CPU and needs glibc, but no Java. It accepts Minecraft 26.3 clients only.
+- **Platform:** Pumpkin 0.2.2+26.3-26.60, the plain x86-64 build `pumpkin-X64-Linux`, pinned in `module.toml`. It runs on every x86-64 CPU and needs glibc, but no Java. It accepts Minecraft 26.3 clients only.
 - **Port:** the next free one of its machine's range, on the address where Velocity dials it, so only Velocity reaches it.
 
 ## Changes from the defaults
@@ -28,13 +28,13 @@ Where every player lands: a void world with a small stone platform and a compass
 
 ## The lobby plugin
 
-`plugins/lobby.wasm` makes the void world with its 17 by 17 platform and runs the compass menu. It is built from the Rust source in this folder, so it is not in git, and the blueprint packs it from the build. It compiles in [Chunkfleet's base](https://github.com/FF0E/chunkfleet/blob/main/base/README.md#on-pumpkin), so the instances page shows the lobby's status and players and its console page takes console lines. On a stop the base reports 0 players at once, since the lobby has nowhere to send them.
+`plugins/lobby.wasm` makes the void world with its 17 by 17 platform and runs the compass menu. It is built from the Rust source in this folder, so it is not in git, and the module packs it from the build. It compiles in [Chunkfleet's base](https://github.com/FF0E/chunkfleet/blob/main/base/README.md#on-pumpkin), so the instances page shows the lobby's status and players and its console page takes console lines. On a stop the base reports 0 players at once, since the lobby has nowhere to send them.
 
 The menu lists the game modes of the panel's [menu view](https://github.com/FF0E/chunkfleet/blob/main/docs/local-api.md#the-menu-view) as it is when the player opens it: one chest row, so the first nine, by their `menu-order`, then name. Each shows its `menu-icon` (paper when it has none), its `menu-label`, and its state and players. A click sends the player to the mode's component through Velocity, which picks the instance.
 
-## Blueprint
+## Module
 
-[blueprint.toml](blueprint.toml) holds the pinned binary as a download marked executable, `plugins/lobby.wasm` from the Rust build, and `./pumpkin` as the start line. It declares no settings of its own: `pumpkin.toml` gets `{{bind}}` and the proxy's `{{forwarding-secret}}`, so without a proxy component the lobby does not start. The plugin takes the blueprint's version, 0.3.1.
+[module.toml](module.toml) holds the pinned binary as a download marked executable, `plugins/lobby.wasm` from the Rust build, and `./pumpkin` as the start line. It declares no settings of its own: `pumpkin.toml` gets `{{bind}}` and the proxy's `{{forwarding-secret}}`, so without a proxy component the lobby does not start. The plugin takes the module's version, 0.3.1.
 
 ## Traps
 

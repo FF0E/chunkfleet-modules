@@ -1,6 +1,6 @@
-# Chunkfleet blueprints
+# Chunkfleet modules
 
-The servers of our Minecraft 26.3 network, as blueprints for [Chunkfleet](https://github.com/FF0E/chunkfleet): a Velocity proxy, the only server players connect to, a Pumpkin lobby where they land, and game modes on Paper, Purpur or Pumpkin, so far the Paper SMP and two test modes. LuckPerms holds the ranks and LibertyBans the bans and mutes, both in MariaDB, so a change made on one server reaches every server, and while the database is down nobody can join.
+The servers of our Minecraft 26.3 network, as modules for [Chunkfleet](https://github.com/FF0E/chunkfleet): a Velocity proxy, the only server players connect to, a Pumpkin lobby where they land, and game modes on Paper, Purpur or Pumpkin, so far the Paper SMP and two test modes. LuckPerms holds the ranks and LibertyBans the bans and mutes, both in MariaDB, so a change made on one server reaches every server, and while the database is down nobody can join.
 
 ## Deploy the network
 
@@ -9,7 +9,7 @@ One Debian 13 machine runs everything: MariaDB, Chunkfleet's panel and agent, an
 ### Before you start
 
 - A Debian 13 x86-64 machine with SSH access as root or as a user with sudo, and at least 8 GB of RAM: the SMP may take 4.9 GB, Velocity 1.4 GB and the lobby 256 MB, and MariaDB and the system need the rest.
-- On your computer, this repository and its [build](#build), which makes one zip per blueprint in `dist/`.
+- On your computer, this repository and its [build](#build), which makes one zip per module in `dist/`.
 - A Minecraft 26.3 client and your own account for the test.
 
 On a machine with 1 GB of RAM, skip the SMP, give MariaDB the small caches in step 2, and give Velocity 570 MB of memory on its component's page, for a 170 MB heap.
@@ -78,8 +78,8 @@ Allow OpenSSH before enabling ufw, or you lock yourself out.
 On the panel's pages:
 
 1. **Settings:** set the network's JDK, OpenJDK 27.0.1.1, to `https://download.java.net/java/GA/jdk27.0.1.1/c3a705caf5044be8aa0b09e62be69b20/4/GPL/openjdk-27.0.1.1_linux-x64_bin.tar.gz`, the JDK's SHA-256 to `82172b79a4e4a8546e2538c525b63e020f419922a5d30f9873bbb832ce95637b`, and the game database address to `127.0.0.1`.
-2. **Blueprints:** upload the zips of `velocity`, `lobby` and `smp` from `dist/`.
-3. **Components:** create the component `velocity` from the blueprint of that name first, since it makes the forwarding secret the other servers need, then `lobby` and `smp` from theirs.
+2. **Modules:** upload the zips of `velocity`, `lobby` and `smp` from `dist/`.
+3. **Components:** create the component `velocity` from the module of that name first, since it makes the forwarding secret the other servers need, then `lobby` and `smp` from theirs.
 4. Velocity and the SMP wait for their database passwords, with a notice that names `{{db-password}}`. Save each password from step 2 as the Database password on its component's page.
 
 Within a few minutes the agent fetches the JDK, the servers and their plugins, checks them, and starts all three, which the Instances page shows running. To check the database, search the logs of `velocity-1` and `smp-1`:
@@ -121,7 +121,7 @@ Before real players join, also secure the machine: SSH with keys only, and autom
 
 ### Upgrades
 
-- **A server or a plugin:** change its pin in the blueprint's `blueprint.toml` ([conventions](blueprints/README.md#conventions)), raise the blueprint's `version` and run `make`. Then upload the new zip on the Blueprints page, choose the new version on the component's page, and restart its server on the Instances page.
+- **A server or a plugin:** change its pin in the module's `module.toml` ([conventions](modules/README.md#conventions)), raise the module's `version` and run `make`. Then upload the new zip on the Modules page, choose the new version on the component's page, and restart its server on the Instances page.
 - **Java:** check https://jdk.java.net/27 around the third Tuesday of each month, when Oracle publishes security fixes. For a new build, set its address and SHA-256 on the Settings page and in step 4 above, then restart `velocity-1` and `smp-1`.
 - **MariaDB** gets its security updates from Debian with the rest of the system.
 - **Chunkfleet:** upgrade it as its [README](https://github.com/FF0E/chunkfleet/blob/main/README.md#upgrade) says, and move this repository's submodule to the same release, as under [build](#build).
@@ -161,7 +161,7 @@ cd chunkfleet-blueprint
 make
 ```
 
-`make` builds the Java plugins with Gradle and runs their tests, builds each Rust plugin with Cargo, builds `chunkfleet` from the submodule, and packs one zip per blueprint into `dist/`, such as `dist/smp-0.5.1.zip`. A Java plugin's jar lands in `build/libs/` in its folder, and the build copies `Base.jar` into `build/base/`, where the Paper blueprints take it; a Rust plugin builds into `target/wasm32-wasip2/release/` in its folder. Gradle asks Maven Central first, which sometimes answers 429 for the Velocity API that only PaperMC's repository holds; a retry a little later works.
+`make` builds the Java plugins with Gradle and runs their tests, builds each Rust plugin with Cargo, builds `chunkfleet` from the submodule, and packs one zip per module into `dist/`, such as `dist/smp-0.5.1.zip`. A Java plugin's jar lands in `build/libs/` in its folder, and the build copies `Base.jar` into `build/base/`, where the Paper modules take it; a Rust plugin builds into `target/wasm32-wasip2/release/` in its folder. Gradle asks Maven Central first, which sometimes answers 429 for the Velocity API that only PaperMC's repository holds; a retry a little later works.
 
 Chunkfleet comes from the git submodule `chunkfleet/`, at the release this repository pins: its base, which our plugins compile in, and `chunkfleet pack`. To move to a new release, check out its tag in `chunkfleet/`, such as with `git -C chunkfleet fetch --tags` and `git -C chunkfleet checkout v0.2.0`, and commit the submodule.
 
@@ -169,8 +169,8 @@ Chunkfleet comes from the git submodule `chunkfleet/`, at the release this repos
 
 | Path | What it holds |
 |---|---|
-| [blueprints/](blueprints/) | One folder per server, and how to write a blueprint and its plugin: the format and our conventions |
-| [plugins/](plugins/) | Our plugins that several blueprints can include, such as [creatures](plugins/creatures/) |
+| [modules/](modules/) | One folder per server, and how to write a module and its plugin: the format and our conventions |
+| [plugins/](plugins/) | Our plugins that several modules can include, such as [creatures](plugins/creatures/) |
 | [tools/test-client/](tools/test-client/) | A real Minecraft client on a virtual screen, for testing the network like a player |
 | `chunkfleet/` | Chunkfleet, as a git submodule |
 | `gradle/`, `settings.gradle.kts`, `build.gradle.kts` | The Gradle build of the Java plugins |

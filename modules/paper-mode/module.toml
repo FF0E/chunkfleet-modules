@@ -1,4 +1,4 @@
-# The template for a game mode on Paper, and the network's test mode. Copy this folder to blueprints/<mode>/ to
+# The template for a game mode on Paper, and the network's test mode. Copy this folder to modules/<mode>/ to
 # start a mode, as README.md says. files/ holds its config files with placeholders.
 name = "paper-mode"
 version = "0.1.1"

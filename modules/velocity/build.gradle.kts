@@ -1,6 +1,6 @@
 plugins { id("java-conventions") }
-// The plugin takes its blueprint's version, so there is one number to raise.
-version = Regex("""(?m)^version = "(.+)"$""").find(file("blueprint.toml").readText())!!.groupValues[1]
+// The plugin takes its module's version, so there is one number to raise.
+version = Regex("""(?m)^version = "(.+)"$""").find(file("module.toml").readText())!!.groupValues[1]
 
 dependencies {
     compileOnly(libs.velocity.api)

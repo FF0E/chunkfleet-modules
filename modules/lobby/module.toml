@@ -1,4 +1,4 @@
-# The Pumpkin lobby as a blueprint for the panel. files/ holds pumpkin.toml with placeholders.
+# The Pumpkin lobby as a module for the panel. files/ holds pumpkin.toml with placeholders.
 name = "lobby"
 version = "0.3.1"
 platform = "pumpkin"
