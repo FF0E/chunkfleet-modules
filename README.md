@@ -16,7 +16,7 @@ On a machine with 1 GB of RAM, skip the SMP, give MariaDB the small caches in st
 
 ### 1. Chunkfleet
 
-Install Chunkfleet, start its panel, log in and start the machine's agent, as Chunkfleet's README says from [Install](https://github.com/FF0E/chunkfleet/blob/main/README.md#install) to [Add a machine and start its agent](https://github.com/FF0E/chunkfleet/blob/main/README.md#add-a-machine-and-start-its-agent).
+Install Chunkfleet's panel with its agent and log in, as Chunkfleet's README says under [Install](https://github.com/FF0E/chunkfleet/blob/main/README.md#install) and [Log in](https://github.com/FF0E/chunkfleet/blob/main/README.md#log-in).
 
 ### 2. The database
 
