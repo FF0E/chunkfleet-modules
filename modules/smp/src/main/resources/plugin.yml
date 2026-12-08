@@ -1,0 +1,6 @@
+name: Smp
+# Filled in from the version in module.toml at build time. Keep the token as is.
+version: '@version@'
+main: com.example.smp.SmpPlugin
+api-version: '26.3'
+description: The SMP's own plugin, which links the server to Chunkfleet.

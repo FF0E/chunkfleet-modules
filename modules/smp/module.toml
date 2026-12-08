@@ -1,6 +1,6 @@
 # The Paper SMP as a module for the panel. files/ holds its config files with placeholders.
 name = "smp"
-version = "0.5.1"
+version = "0.6.0"
 platform = "paper"
 role = "mode"
 kept = true
@@ -27,10 +27,10 @@ path = "plugins/GrimAC.jar"
 url = "https://cdn.modrinth.com/data/LJNGWSvH/versions/ffdTOsfX/grimac-bukkit-2.3.75-f319e16.jar"
 sha256 = "9d1f5b33ea0803793b3f75382c30dc6461fc12be29c97fa0a85c7bf9fb59c6a1"
 
-# The shared base, which the network's Gradle build copies into build/base/: status, live settings and console lines.
+# The SMP's own plugin, which carries Chunkfleet's base: status, live settings and console lines.
 [[build]]
-path = "plugins/Base.jar"
-from = "../../build/base/Base.jar"
+path = "plugins/Smp.jar"
+from = "build/libs/Smp.jar"
 
 [settings]
 max-players = { default = 20, label = "Players at most", help = "The base sets it live, without a restart. Paper refuses players beyond it." }

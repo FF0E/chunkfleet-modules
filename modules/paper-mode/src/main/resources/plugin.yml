@@ -3,5 +3,4 @@ name: PaperMode
 version: '@version@'
 main: com.example.papermode.PaperModePlugin
 api-version: '26.3'
-depend: [Base]
 description: The template for a game mode on Paper. A round starts with the first player and is done after round-length seconds.

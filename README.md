@@ -161,7 +161,7 @@ cd chunkfleet-modules
 make
 ```
 
-`make` builds the Java plugins with Gradle and runs their tests, builds each Rust plugin with Cargo, builds `chunkfleet` from the submodule, and packs one zip per module into `dist/`, such as `dist/smp-0.5.1.zip`. A Java plugin's jar lands in `build/libs/` in its folder, and the build copies `Base.jar` into `build/base/`, where the Paper modules take it; a Rust plugin builds into `target/wasm32-wasip2/release/` in its folder. Gradle asks Maven Central first, which sometimes answers 429 for the Velocity API that only PaperMC's repository holds; a retry a little later works.
+`make` builds the Java plugins with Gradle and runs their tests, builds each Rust plugin with Cargo, builds `chunkfleet` from the submodule, and packs one zip per module into `dist/`, such as `dist/smp-0.6.0.zip`. A Java plugin's jar lands in `build/libs/` in its folder, with Chunkfleet's base inside when it is a module's own plugin; a Rust plugin builds into `target/wasm32-wasip2/release/` in its folder. Gradle asks Maven Central first, which sometimes answers 429 for the Velocity API that only PaperMC's repository holds; a retry a little later works.
 
 Chunkfleet comes from the git submodule `chunkfleet/`, at the release this repository pins: its base, which our plugins compile in, and `chunkfleet pack`. To move to a new release, check out its tag in `chunkfleet/`, such as with `git -C chunkfleet fetch --tags` and `git -C chunkfleet checkout v0.2.0`, and commit the submodule.
 
