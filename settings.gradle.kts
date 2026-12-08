@@ -5,7 +5,7 @@ dependencyResolutionManagement {
         maven("https://repo.papermc.io/repository/maven-public/")
     }
 }
-rootProject.name = "chunkfleet-blueprint"
+rootProject.name = "chunkfleet-modules"
 
 // Every folder with a build.gradle.kts in these folders is a project named by its path (plugins/creatures is
 // :plugins:creatures), so a new module or plugin needs no line here.

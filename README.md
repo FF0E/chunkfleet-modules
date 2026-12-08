@@ -156,8 +156,8 @@ sudo ufw enable
 ### Build
 
 ```
-git clone --recurse-submodules https://github.com/FF0E/chunkfleet-blueprint.git
-cd chunkfleet-blueprint
+git clone --recurse-submodules https://github.com/FF0E/chunkfleet-modules.git
+cd chunkfleet-modules
 make
 ```
 
