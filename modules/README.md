@@ -107,7 +107,7 @@ A server gets its settings in three layers, each winning over the one before: th
 2. Write the mode's rules in the plugin, and give the module its settings and menu entry. Set the version to 1.0.0 once it is a real mode.
 3. Run `make`, upload the new zip on the panel's Modules page, and create the mode's component.
 
-A fresh mode (`kept = false`) runs on demand: its component's Instances ready sets how many instances wait for players, 0 by default, and Instances at most the most at once, 1 by default ([modes on demand](https://github.com/FF0E/chunkfleet/blob/main/docs/architecture.md#9-modes-on-demand)). A fresh Paper instance takes about 22 s to start, since it patches Mojang's server and makes a new world, and a Pumpkin one 3 to 5 s, so a mode whose players should not wait keeps one ready.
+A fresh mode (`kept = false`) runs on demand: its component's Instances ready sets how many instances wait for players, 1 by default, and Instances at most the most at once, 1 by default ([modes on demand](https://github.com/FF0E/chunkfleet/blob/main/docs/architecture.md#9-modes-on-demand)). The ready one hides the start, which takes about 14 s for a fresh Paper instance, since it patches Mojang's server and makes a new world, and 3 to 5 s for a Pumpkin one. With 0 ready, the mode holds no idle server, and a player who picks it waits for one.
 
 To take a mode out, close it on its component's page, which takes it out of the lobby's menu while its running rounds finish, then remove the component ([Chunkfleet's README](https://github.com/FF0E/chunkfleet/blob/main/README.md#run-the-servers)).
 
