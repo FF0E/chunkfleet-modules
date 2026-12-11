@@ -31,6 +31,16 @@ The client logs in offline. Run the network as the [deploy guide](../../README.m
 
 Paper lets the client join but turns its chat off, because the client has no signed profile key, unless the server's `enforce-secure-profile` is false; Velocity's commands, such as `/lobby`, still work. With unsigned chat, Velocity drops a muted player's message instead of disconnecting the player. Online login, skins and signed chat need a real account.
 
+## The minigame loop
+
+`loop.py` tests the loop of a mode end to end on this machine: a panel and an agent of their own run Velocity, the lobby and the Pumpkin test mode, and the test client joins, picks the mode from the lobby's menu, plays its round and lands back in the lobby. Then the mode closes, which takes it out of the menu, and is removed. Run it after `make`, with MariaDB and Velocity's database user as the [deploy guide](../../README.md#2-the-database) makes them, after a change to Chunkfleet or to the network's modules:
+
+```
+VELOCITY_DB_PASSWORD=... python3 -I tools/test-client/loop.py /tmp/loop-test
+```
+
+It prints each step and ends with `PASS`, or with `FAIL` and what went wrong, and a screenshot `fail.png` in the folder. It uses ports 18090 and 25565 and the agent's 30065, so nothing else may hold them. The folder keeps the agent's downloads for the next run. `CHUNKFLEET_DIST` points it at Chunkfleet's programs from another build, such as a newer one than the submodule's.
+
 ## Versions
 
 Pinned at the top of `prep.py`: Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.167.0+26.3 and Minescript 5.0, from Modrinth. For a new Minecraft version, wait until Fabric API and Minescript have builds for it, then change those lines and their hashes.
