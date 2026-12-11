@@ -177,4 +177,4 @@ A release carries every module's zip, for a panel to import from its link. On th
 | [plugins/](plugins/) | Our plugins that several modules can include, such as [creatures](plugins/creatures/) |
 | [tools/test-client/](tools/test-client/) | A real Minecraft client on a virtual screen, for testing the network like a player |
 | `chunkfleet/` | Chunkfleet, as a git submodule |
-| `gradle/`, `settings.gradle.kts`, `build.gradle.kts` | The Gradle build of the Java plugins |
+| `gradle/`, `settings.gradle.kts` | The Gradle build of the Java plugins, with each plugin's own `build.gradle.kts` in its folder |
