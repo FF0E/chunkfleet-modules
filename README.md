@@ -71,7 +71,7 @@ sudo ufw allow 25565/tcp
 sudo ufw enable
 ```
 
-Allow OpenSSH before enabling ufw, or you lock yourself out.
+Allow OpenSSH before enabling ufw, or you lock yourself out. `ufw enable` warns that it may disrupt SSH connections and asks whether to go ahead; answer `y`, since OpenSSH is allowed.
 
 ### 4. The network on the panel
 
