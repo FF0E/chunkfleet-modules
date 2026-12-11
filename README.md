@@ -77,7 +77,7 @@ Allow OpenSSH before enabling ufw, or you lock yourself out.
 
 On the panel's pages:
 
-1. **Settings:** set the network's JDK, OpenJDK 27.0.1.1, to `https://download.java.net/java/GA/jdk27.0.1.1/c3a705caf5044be8aa0b09e62be69b20/4/GPL/openjdk-27.0.1.1_linux-x64_bin.tar.gz`, the JDK's SHA-256 to `82172b79a4e4a8546e2538c525b63e020f419922a5d30f9873bbb832ce95637b`, and the game database address to `127.0.0.1`.
+1. **Settings:** press **Fill in the newest JDK**, which fills in the address and SHA-256 of the newest OpenJDK from jdk.java.net, on 2026-12-11 OpenJDK 27.0.1.1, set the game database address to `127.0.0.1`, and save.
 2. **Modules:** import the zips of `velocity`, `lobby` and `smp` from the newest release: on the release's page, copy each zip's link, and paste it under Import from a link. A zip from your own build goes under Upload a module.
 3. **Components:** create the component `velocity` from the module of that name first, since it makes the forwarding secret the other servers need, then `lobby` and `smp` from theirs.
 4. Velocity and the SMP wait for their database passwords, with a notice that names `{{db-password}}`. Save each password from step 2 as the Database password on its component's page.
@@ -122,7 +122,7 @@ Before real players join, also secure the machine: SSH with keys only, and autom
 ### Upgrades
 
 - **A server or a plugin:** change its pin in the module's `module.toml` ([conventions](modules/README.md#conventions)), raise the module's `version`, and make a release, as under [releases](#releases), or run `make`. Then import the new zip from its link, or upload it, on the Modules page, choose the new version on the component's page, and restart its server on the Instances page.
-- **Java:** check https://jdk.java.net/27 around the third Tuesday of each month, when Oracle publishes security fixes. For a new build, set its address and SHA-256 on the Settings page and in step 4 above, then restart `velocity-1` and `smp-1`.
+- **Java:** around the third Tuesday of each month, when Oracle publishes security fixes, press **Fill in the newest JDK** on the Settings page. For a new build, save it, then restart `velocity-1` and `smp-1`.
 - **MariaDB** gets its security updates from Debian with the rest of the system.
 - **Chunkfleet:** upgrade it as its [README](https://github.com/FF0E/chunkfleet/blob/main/README.md#upgrade) says, and move this repository's submodule to the same release, as under [build](#build).
 
