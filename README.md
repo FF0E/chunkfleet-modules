@@ -9,7 +9,7 @@ One Debian 13 machine runs everything: MariaDB, Chunkfleet's panel and agent, an
 ### Before you start
 
 - A Debian 13 x86-64 machine with SSH access as root or as a user with sudo, and at least 8 GB of RAM: the SMP may take 4.9 GB, Velocity 1.4 GB and the lobby 256 MB, and MariaDB and the system need the rest.
-- On your computer, this repository and its [build](#build), which makes one zip per module in `dist/`.
+- The modules' zips, which each [release](https://github.com/FF0E/chunkfleet-modules/releases) of this repository carries, and which the panel imports from their links. A [build](#build) on your computer makes them too, in `dist/`.
 - A Minecraft 26.3 client and your own account for the test.
 
 On a machine with 1 GB of RAM, skip the SMP, give MariaDB the small caches in step 2, and give Velocity 570 MB of memory on its component's page, for a 170 MB heap.
@@ -78,7 +78,7 @@ Allow OpenSSH before enabling ufw, or you lock yourself out.
 On the panel's pages:
 
 1. **Settings:** set the network's JDK, OpenJDK 27.0.1.1, to `https://download.java.net/java/GA/jdk27.0.1.1/c3a705caf5044be8aa0b09e62be69b20/4/GPL/openjdk-27.0.1.1_linux-x64_bin.tar.gz`, the JDK's SHA-256 to `82172b79a4e4a8546e2538c525b63e020f419922a5d30f9873bbb832ce95637b`, and the game database address to `127.0.0.1`.
-2. **Modules:** upload the zips of `velocity`, `lobby` and `smp` from `dist/`.
+2. **Modules:** import the zips of `velocity`, `lobby` and `smp` from the newest release: on the release's page, copy each zip's link, and paste it under Import from a link. A zip from your own build goes under Upload a module.
 3. **Components:** create the component `velocity` from the module of that name first, since it makes the forwarding secret the other servers need, then `lobby` and `smp` from theirs.
 4. Velocity and the SMP wait for their database passwords, with a notice that names `{{db-password}}`. Save each password from step 2 as the Database password on its component's page.
 
@@ -121,7 +121,7 @@ Before real players join, also secure the machine: SSH with keys only, and autom
 
 ### Upgrades
 
-- **A server or a plugin:** change its pin in the module's `module.toml` ([conventions](modules/README.md#conventions)), raise the module's `version` and run `make`. Then upload the new zip on the Modules page, choose the new version on the component's page, and restart its server on the Instances page.
+- **A server or a plugin:** change its pin in the module's `module.toml` ([conventions](modules/README.md#conventions)), raise the module's `version`, and make a release, as under [releases](#releases), or run `make`. Then import the new zip from its link, or upload it, on the Modules page, choose the new version on the component's page, and restart its server on the Instances page.
 - **Java:** check https://jdk.java.net/27 around the third Tuesday of each month, when Oracle publishes security fixes. For a new build, set its address and SHA-256 on the Settings page and in step 4 above, then restart `velocity-1` and `smp-1`.
 - **MariaDB** gets its security updates from Debian with the rest of the system.
 - **Chunkfleet:** upgrade it as its [README](https://github.com/FF0E/chunkfleet/blob/main/README.md#upgrade) says, and move this repository's submodule to the same release, as under [build](#build).
@@ -164,6 +164,10 @@ make
 `make` builds the Java plugins with Gradle and runs their tests, builds each Rust plugin with Cargo, builds `chunkfleet` from the submodule, and packs one zip per module into `dist/`, such as `dist/smp-0.6.0.zip`. A Java plugin's jar lands in `build/libs/` in its folder, with Chunkfleet's base inside when it is a module's own plugin; a Rust plugin builds into `target/wasm32-wasip2/release/` in its folder. Gradle asks Maven Central first, which sometimes answers 429 for the Velocity API that only PaperMC's repository holds; a retry a little later works.
 
 Chunkfleet comes from the git submodule `chunkfleet/`, at the release this repository pins: its base, which our plugins compile in, and `chunkfleet pack`. To move to a new release, check out its tag in `chunkfleet/`, such as with `git -C chunkfleet fetch --tags` and `git -C chunkfleet checkout v0.2.0`, and commit the submodule.
+
+### Releases
+
+A release carries every module's zip, for a panel to import from its link. On this repository's Actions page, choose the workflow release, then Run workflow, with a name such as `2026-12-11`. It builds the newest commit of `main` as `make` does, tags it with that name, and publishes the zips.
 
 ### Layout
 

@@ -1,0 +1,38 @@
+# Run by hand from the Actions page with a name such as 2026-12-11: it builds every module with make from the newest
+# commit of main, tags that commit and publishes a GitHub release that carries each module's zip, so a panel can
+# import a zip from its link. The Go and Gradle caches carry over from one run to the next.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The release's name, such as 2026-12-11
+        required: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      # chunkfleet pack comes from the submodule, at the Go version its go.mod pins.
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: chunkfleet/go.mod
+          cache-dependency-path: chunkfleet/go.sum
+      # Any JDK from 25 on builds the plugins, which target Java 25.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 27
+          cache: gradle
+      # rustup, which the runner has, installs the toolchain and target that each Rust plugin's rust-toolchain.toml pins.
+      - run: make
+      - run: gh release create "$VERSION" --target "$GITHUB_SHA" --generate-notes dist/*.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
