@@ -38,8 +38,9 @@ import net.kyori.adventure.text.format.NamedTextColor;
  * component goes to one of its instances that takes players: the fullest for a mode, so players fill one server
  * before the next, and the emptiest for a lobby, so lobbies share the load. A player sent to a mode without such an
  * instance waits where they are while one starts, then goes there. Players join in the lobby, /lobby sends them
- * there, and so does a stop or crash of the server they are on. Its id is proxy, because Velocity holds the id
- * velocity for itself.
+ * there, and so does a stop or crash of the server they are on. The server name lobby stands for every lobby,
+ * whatever its component is called, since that is where the bases send their players before a stop. Its id is
+ * proxy, because Velocity holds the id velocity for itself.
  */
 public final class ProxyPlugin {
     private static final String LOBBY = "lobby";
@@ -88,6 +89,7 @@ public final class ProxyPlugin {
                 wanted.put(instance.name(), new ServerInfo(instance.name(), address(instance.address())));
             }
         }
+        wanted.putIfAbsent(LOBBY, new ServerInfo(LOBBY, NOWHERE));
         for (RegisteredServer server : proxy.getAllServers()) {
             ServerInfo info = server.getServerInfo();
             if (!info.equals(wanted.get(info.getName()))) {
@@ -117,27 +119,29 @@ public final class ProxyPlugin {
      * A player sent to a component, by the lobby menu, a drain or /server, goes to one of its instances. Through a
      * request of its own: a request allowed with another server keeps the component as its target, so a failure would
      * name the component, and the base would ping it and report its address. A player sent to a mode that starts an
-     * instance, or will for players who wait, waits for it.
+     * instance, or will for players who wait, waits for it. A player sent to the name lobby goes to the emptiest
+     * instance of any lobby.
      */
     @Subscribe
     public void onPreConnect(ServerPreConnectEvent event) {
-        Optional<Registry.Component> found = event.getResult().getServer()
-            .flatMap(server -> component(server.getServerInfo().getName()));
-        if (found.isEmpty()) {
+        Optional<String> name = event.getResult().getServer().map(server -> server.getServerInfo().getName());
+        Optional<Registry.Component> found = name.flatMap(this::component);
+        boolean anyLobby = name.filter(LOBBY::equals).isPresent();
+        if (found.isEmpty() && !anyLobby) {
             return;
         }
-        Registry.Component component = found.get();
         event.setResult(ServerPreConnectEvent.ServerResult.denied());
         Player player = event.getPlayer();
-        Optional<RegisteredServer> to = pick(List.of(component), !component.role().equals(LOBBY), null);
+        Optional<RegisteredServer> to = anyLobby ? lobby(null)
+            : pick(List.of(found.get()), !found.get().role().equals(LOBBY), null);
         if (to.isPresent()) {
             if (waiting.remove(player) != null) { // they went elsewhere meanwhile
                 demand();
             }
             player.createConnectionRequest(to.get()).fireAndForget();
-        } else if (waits(component)) {
-            waiting.put(player, new Waiting(component.name(), System.currentTimeMillis()));
-            player.sendMessage(Component.text("Starting " + component.name() + ", one moment."));
+        } else if (!anyLobby && waits(found.get())) {
+            waiting.put(player, new Waiting(found.get().name(), System.currentTimeMillis()));
+            player.sendMessage(Component.text("Starting " + found.get().name() + ", one moment."));
             demand();
         } else {
             player.sendMessage(refusal(found));

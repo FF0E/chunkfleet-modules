@@ -1,6 +1,6 @@
 # The Velocity proxy as a module for the panel. files/ holds its config files with placeholders.
 name = "velocity"
-version = "0.6.2"
+version = "0.6.3"
 platform = "velocity"
 role = "proxy"
 kept = true

@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 WORK = os.path.abspath(sys.argv[1])
 PANEL = "http://127.0.0.1:18090"
+LOBBY = os.environ.get("LOBBY", "lobby")  # the lobby component's name
 procs = []
 
 
@@ -106,6 +107,9 @@ for entry in os.listdir(WORK):
         path = os.path.join(WORK, entry)
         shutil.rmtree(path) if os.path.isdir(path) and not os.path.islink(path) else os.remove(path)
 shutil.rmtree(os.path.join(WORK, "agent-data", "instances"), ignore_errors=True)
+for saved in ("desired.json", "views.json"):  # or the agent would start the last run's servers until the panel answers
+    if os.path.exists(os.path.join(WORK, "agent-data", saved)):
+        os.remove(os.path.join(WORK, "agent-data", saved))
 with open(os.path.join(WORK, "chunkfleet.toml"), "w") as f:
     f.write('listen = "127.0.0.1:18090"\ndatabase = "sqlite:chunkfleet.db"\nfiles = "files"\n')
 log = open(os.path.join(WORK, "panel.log"), "w")
@@ -130,17 +134,17 @@ for name in ("velocity", "lobby", "pumpkin-mode"):
         versions[name] = json.loads(resp.read())["version"]
 api("POST", "/v1/components", {"name": "velocity", "module": "velocity", "version": versions["velocity"],
                                "settings": {"online-mode": "false", "db-password": password}})
-api("POST", "/v1/components", {"name": "lobby", "module": "lobby", "version": versions["lobby"]})
+api("POST", "/v1/components", {"name": LOBBY, "module": "lobby", "version": versions["lobby"]})
 api("POST", "/v1/components", {"name": "pumpkin-mode", "module": "pumpkin-mode", "version": versions["pumpkin-mode"],
                                "settings": {"round-length": "20"}})
-wait("Velocity and the lobby", lambda: players("velocity-1") >= 0 and players("lobby-1") >= 0, 600)
+wait("Velocity and the lobby", lambda: players("velocity-1") >= 0 and players(LOBBY + "-1") >= 0, 600)
 step("Velocity and the lobby run")
 
 # A player joins, and the menu shows the mode.
 env = dict(os.environ, JAVA_HOME=os.environ.get("JAVA_HOME", "/opt/java/current"))
 procs.insert(0, subprocess.Popen([os.path.join(HERE, "run.sh"), "LoopTester", "127.0.0.1:25565"], env=env,
                                  stdout=open(os.path.join(WORK, "client.log"), "w"), stderr=subprocess.STDOUT))
-wait("the player in the lobby", lambda: players("lobby-1") == 1, 180)
+wait("the player in the lobby", lambda: players(LOBBY + "-1") == 1, 180)
 time.sleep(3)
 items = menu()
 slot = next((i["slot"] for i in items if "carved_pumpkin" in str(i.get("item"))), None)
@@ -153,7 +157,7 @@ tc("click_slot", slot)
 first = wait("the player in the mode", lambda: next((n for n, i in instances().items()
                                                     if n.startswith("pumpkin-mode-") and players(n) == 1), None), 120)
 step(f"the player plays on {first}")
-wait("the round's end", lambda: first not in instances() and players("lobby-1") == 1, 120)
+wait("the round's end", lambda: first not in instances() and players(LOBBY + "-1") == 1, 120)
 step("the round ended, its instance went, and the player is back in the lobby")
 
 # Closed, the mode leaves the menu; removed, it goes.

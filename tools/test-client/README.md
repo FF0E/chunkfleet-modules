@@ -39,7 +39,7 @@ Paper lets the client join but turns its chat off, because the client has no sig
 VELOCITY_DB_PASSWORD=... python3 -I tools/test-client/loop.py /tmp/loop-test
 ```
 
-It prints each step and ends with `PASS`, or with `FAIL` and what went wrong, and a screenshot `fail.png` in the folder. It uses ports 18090 and 25565 and the agent's 30065, so nothing else may hold them. The folder keeps the agent's downloads for the next run. `CHUNKFLEET_DIST` points it at Chunkfleet's programs from another build, such as a newer one than the submodule's.
+It prints each step and ends with `PASS`, or with `FAIL` and what went wrong, and a screenshot `fail.png` in the folder. It uses ports 18090 and 25565 and the agent's 30065, so nothing else may hold them. The folder keeps the agent's downloads for the next run. `CHUNKFLEET_DIST` points it at Chunkfleet's programs from another build, such as a newer one than the submodule's, and `LOBBY` gives the lobby's component another name than `lobby`, such as `hub`, to check that players still land there.
 
 ## Versions
 
