@@ -10,7 +10,7 @@ bridge     = true                 # Chunkfleet's own plugin, which it adds at ev
 port       = 25565
 cpu_weight = 400                  # stays responsive next to busy servers
 render     = ["velocity.toml", "plugins/luckperms/config.yml"]
-managed    = ["plugins/*.jar"]
+managed    = ["plugins/*.jar", "plugins/bStats/config.txt"]
 
 [settings.MOTD]
 label   = "Text in the server list"

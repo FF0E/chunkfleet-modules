@@ -3,4 +3,4 @@
 name    = "common-paper"
 layer   = true
 render  = ["plugins/LuckPerms/config.yml"]
-managed = ["plugins/*.jar"]
+managed = ["plugins/*.jar", "plugins/bStats/config.yml"]

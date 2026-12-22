@@ -232,7 +232,7 @@ connect_timeout = 5000
 read_timeout = 5000
 
 [telemetry]
-enabled = true
+enabled = false
 endpoint = "https://market.pumpkinmc.org/api/v1/rest/telemetry/heartbeat"
 interval_secs = 300
 public = false

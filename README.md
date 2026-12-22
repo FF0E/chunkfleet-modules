@@ -6,7 +6,7 @@ The servers of a Minecraft network that [Chunkfleet](https://github.com/FF0E/chu
 |---|---|---|
 | `velocity` | Velocity with LuckPerms, the way into the network | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/velocity.zip |
 | `lobby` | The lobby on Pumpkin: a platform in the void, a compass, and a menu of the game modes | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/lobby.zip |
-| `common-paper` | LuckPerms for every Paper and Folia server. It is no server itself: a module that names it in `base` gets its files. | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/common-paper.zip |
+| `common-paper` | What every Paper and Folia server has: LuckPerms, and usage statistics switched off. It is no server itself: a module that names it in `base` gets its files. | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/common-paper.zip |
 | `smp-paper` | A survival world on Paper | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/smp-paper.zip |
 | `smp-folia` | A survival world on Folia, only for testing | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/smp-folia.zip |
 | `smp-fabric` | A survival world on Fabric | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/smp-fabric.zip |
@@ -28,10 +28,13 @@ git diff --diff-filter=M origin/official origin/main
 |---|---|
 | `velocity/velocity.toml` | The text in the server list and the online mode are settings in the panel. |
 | LuckPerms' `config.yml` for Velocity and for Paper | It saves in the network's PostgreSQL and holds three connections instead of ten. On Paper and Folia the server goes by the name of its module. |
+| bStats' `config.txt` for Velocity and `config.yml` for Paper and Folia | They send no usage statistics. |
 | `server.properties` for Paper, Folia and Fabric | Difficulty, allowlist, seed, view distance and simulation distance are settings in the panel. |
-| `lobby/pumpkin.toml` | Adventure mode, no fighting, full light, a short view distance, and nothing about players is saved. |
+| `lobby/pumpkin.toml` | Adventure mode, no fighting, full light, a short view distance, nothing about players is saved, and no usage statistics are sent. |
 
 A value such as `${MOTD}` is filled in by Chunkfleet each time the server starts. Chunkfleet also sets the addresses, the ports, the player limit, the forwarding between Velocity and the servers, and the list of servers. Those values still look official here, and there is no need to change them.
+
+The SMP on Pumpkin still sends usage statistics to Pumpkin's makers, because its settings file is made on the server and is not part of the module.
 
 One thing in `official` differs from what the programs write: `management-server-secret` is empty, since every server makes a random one of its own.
 
