@@ -1,4 +1,4 @@
-# The lobby on Pumpkin: a platform in the void, a compass, and a menu with the game modes.
+# The lobby on Pumpkin: a platform in the void, a compass, and a menu of the other modules.
 name       = "lobby"
 label      = "Lobby"
 icon       = "compass"

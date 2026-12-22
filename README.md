@@ -1,11 +1,11 @@
 # Chunkfleet modules
 
-The servers of a Minecraft network that [Chunkfleet](https://github.com/FF0E/chunkfleet) runs. Every folder is one module. It holds the official files of a program and its plugins with our few changes to them, and a `gamemode.toml` that tells Chunkfleet how to run it.
+The servers of a Minecraft network that [Chunkfleet](https://github.com/FF0E/chunkfleet) runs. Every folder is one module. It holds the official files of a program and its plugins with our few changes to them, and a `module.toml` that tells Chunkfleet how to run it.
 
 | Module | What it is | Link for the panel |
 |---|---|---|
 | `velocity` | Velocity with LuckPerms, the way into the network | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/velocity.zip |
-| `lobby` | The lobby on Pumpkin: a platform in the void, a compass, and a menu of the game modes | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/lobby.zip |
+| `lobby` | The lobby on Pumpkin: a platform in the void, a compass, and a menu of the other modules | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/lobby.zip |
 | `common-paper` | What every Paper and Folia server has: LuckPerms, and usage statistics switched off. It is no server itself: a module that names it in `base` gets its files. | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/common-paper.zip |
 | `smp-paper` | A survival world on Paper | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/smp-paper.zip |
 | `smp-folia` | A survival world on Folia, only for testing | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/smp-folia.zip |
@@ -46,20 +46,20 @@ One thing in `official` differs from what the programs write: `management-server
    git switch main
    git merge official
    ```
-3. For a new version of the server program, write its `version` and `build` into `gamemode.toml`.
+3. For a new version of the server program, write its `version` and `build` into `module.toml`.
 4. Push both branches. In the panel, import the module from the same link, make the new version active, and restart it. The settings and the world stay.
 
 ## Plugins and other changes
 
 A plugin's jar goes into the module's `plugins` folder, or `mods` for Fabric. At every start Chunkfleet replaces the jars on the server with the ones from the module, so an old version never stays behind. A jar that someone copies onto the server by hand is therefore gone after the next start. What plugins save in folders of their own stays.
 
-Any other file is copied once, when the server is created, unless `gamemode.toml` names it in `render` or `managed`. Files in `render` have their `${NAME}` values filled in again at every start, and what `managed` names is replaced at every start.
+Any other file is copied once, when the server is created, unless `module.toml` names it in `render` or `managed`. Files in `render` have their `${NAME}` values filled in again at every start, and what `managed` names is replaced at every start.
 
 To change an official file that is not here yet, add the untouched one on `official` first and change it on `main`, so the comparison stays complete. Then name it in `managed`, or in `render` if it has `${NAME}` values, so that it also reaches servers that already exist.
 
-The memory, the player limit and the other settings in `gamemode.toml` are only defaults. What is set in the panel wins and stays when a new version comes.
+The memory, the player limit and the other settings in `module.toml` are only defaults. What is set in the panel wins and stays when a new version comes.
 
-A new module is a new folder with a `gamemode.toml`. [Chunkfleet's design](https://github.com/FF0E/chunkfleet/blob/main/docs/DESIGN.md#5-game-mode-packages) explains every field. To try a module before it is pushed, `./zip.sh` makes the same zips in `zips/`, ready to upload.
+A new module is a new folder with a `module.toml`. [Chunkfleet's design](https://github.com/FF0E/chunkfleet/blob/main/docs/DESIGN.md#5-modules) explains every field. To try a module before it is pushed, `./zip.sh` makes the same zips in `zips/`, ready to upload.
 
 ## Memory and players
 
@@ -83,7 +83,7 @@ So raise the memory in the panel before you raise the player limit. Before openi
 | `lobby.wasm` | Our own plugin. [Its source](https://github.com/FF0E/chunkfleet/tree/main/crates/lobby) is part of Chunkfleet, and every build of Chunkfleet publishes it. | |
 | The configuration files | Written by Velocity 4.4.1 build 1, Paper 26.3 build 277, Folia 26.3 build 31, Fabric 26.3 with loader 0.20.1, and Pumpkin 0.2.2+26.3-26.60 | |
 
-The server programs themselves are not in this repository. `version` and `build` in `gamemode.toml` name the exact one, and Chunkfleet downloads it once from its maker and shares it between modules. Pumpkin's program has 129 MB, more than GitHub allows for a file, and a finished Paper, Folia or Fabric server contains Mojang's code, which nobody else may pass on.
+The server programs themselves are not in this repository. `version` and `build` in `module.toml` name the exact one, and Chunkfleet downloads it once from its maker and shares it between modules. Pumpkin's program has 129 MB, more than GitHub allows for a file, and a finished Paper, Folia or Fabric server contains Mojang's code, which nobody else may pass on.
 
 ## The first modules
 
