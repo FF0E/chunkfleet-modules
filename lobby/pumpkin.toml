@@ -5,7 +5,7 @@ allow_nether = true
 allow_end = true
 hardcore = false
 tps = 20.0
-default_gamemode = "Survival"
+default_gamemode = "Adventure"
 force_gamemode = false
 scrub_ips = true
 use_favicon = true
@@ -40,7 +40,7 @@ force = false
 packs = []
 
 [world]
-lighting = "default"
+lighting = "full"
 autosave_ticks = 6000
 
 [world.chunk]
@@ -86,8 +86,8 @@ address = "0.0.0.0:25565"
 encryption = true
 online_mode = true
 max_players = 1000
-view_distance = 16
-simulation_distance = 10
+view_distance = 2
+simulation_distance = 2
 keep_alive_time = 15
 motd = "A blazingly fast Pumpkin server!"
 
@@ -179,7 +179,7 @@ decay_per_tick = 1
 ops_bypass = true
 
 [pvp]
-enabled = true
+enabled = false
 hurt_animation = true
 protect_creative = true
 knockback = true
@@ -200,7 +200,7 @@ announcements = ""
 [server_links.custom]
 
 [player_data]
-save_player_data = true
+save_player_data = false
 save_player_cron_interval = 300
 
 [fun]
