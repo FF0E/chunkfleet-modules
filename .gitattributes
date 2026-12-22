@@ -1,3 +1,2 @@
-* text=auto eol=lf
-*.bat text eol=crlf
-*.jar binary
+# Every file stays exactly as its makers wrote it, line endings included.
+* -text
