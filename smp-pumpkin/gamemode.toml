@@ -1,0 +1,12 @@
+# A survival world on Pumpkin, which is in early development. It runs on Pumpkin's own settings: the seed of a
+# world lies in pumpkin.toml, so a copy of that file here would give every new world the same one.
+name       = "smp-pumpkin"
+label      = "SMP on Pumpkin"
+icon       = "carved_pumpkin"
+order      = 4
+platform   = "pumpkin"
+version    = "0.2.2"
+build      = "26.3-26.60"
+memory     = "1G"
+slots      = 50
+persistent = true

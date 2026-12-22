@@ -1,0 +1,27 @@
+# Zips every module on each push to main and publishes the zips as this repository's release, so the panel can
+# import a module from its link.
+name: modules
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: modules
+  cancel-in-progress: true
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./zip.sh
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete modules --cleanup-tag --yes || true
+          gh release create modules --target "$GITHUB_SHA" --title "Modules of $(date -u +%F), ${GITHUB_SHA::7}" --notes "The newest state of every module. In the panel, open Modules and choose Import from an address, or download a zip and upload it." zips/*.zip

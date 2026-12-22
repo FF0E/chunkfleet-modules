@@ -1,0 +1,6 @@
+# A shared layer: the plugins every Paper and Folia server of the network has. It is copied before the modules
+# that name it in base.
+name    = "common-paper"
+layer   = true
+render  = ["plugins/LuckPerms/config.yml"]
+managed = ["plugins/*.jar"]
