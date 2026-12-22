@@ -61,6 +61,18 @@ The memory, the player limit and the other settings in `gamemode.toml` are only 
 
 A new module is a new folder with a `gamemode.toml`. [Chunkfleet's design](https://github.com/FF0E/chunkfleet/blob/main/docs/DESIGN.md#5-game-mode-packages) explains every field. To try a module before it is pushed, `./zip.sh` makes the same zips in `zips/`, ready to upload.
 
+## Memory and players
+
+Making new land is the hardest work a Minecraft server does, and a player who explores needs far more memory than one who stays at home. A test with simulated players who all explored without a break, on a machine with 4 cores, showed what a Paper world can take:
+
+| Memory | What happened |
+|---|---|
+| 1.5 GB | With 10 or more players the world froze after about two minutes, and Paper ended it. Good for trying things out. |
+| 3 GB | 50 players held out for five minutes, slow at the end. It should suit about 20. |
+| 4 GB | 10 players for five minutes at full speed, and 50 players with short dips. The least for 50. |
+
+So raise the memory in the panel before you raise the player limit. Before opening a survival world to many players at once, generate its land in advance, for example with the plugin Chunky, and set a world border. Then nobody has to wait for land, and the server has little to do.
+
 ## Where the files come from
 
 | File | Source | Licence |
