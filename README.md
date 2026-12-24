@@ -12,7 +12,7 @@ The servers of a Minecraft network that [Chunkfleet](https://github.com/FF0E/chu
 | `smp-fabric` | A survival world on Fabric | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/smp-fabric.zip |
 | `smp-pumpkin` | A survival world on Pumpkin, which is in early development | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/smp-pumpkin.zip |
 
-In the panel, open Modules and import a module from its link. Take `common-paper` before `smp-paper` and `smp-folia`, because they need it. The links always give the newest state of `main`: GitHub zips every module again a minute after each push.
+In the panel, open Modules, choose Import from addresses and paste the links, all seven at once if you like, in any order. The links always give the newest state of `main`: GitHub zips every module again a minute after each push.
 
 ## What is official and what is ours
 
@@ -47,7 +47,7 @@ One thing in `official` differs from what the programs write: `management-server
    git merge official
    ```
 3. For a new version of the server program, write its `version` and `build` into `module.toml`.
-4. Push both branches. In the panel, import the module from the same link, make the new version active, and restart it. The settings and the world stay.
+4. Push both branches. In the panel, open the module's page, press Look for a new version, make the new version active, and restart the server. The settings and the world stay.
 
 ## Plugins and other changes
 

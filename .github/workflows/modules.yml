@@ -24,4 +24,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete modules --cleanup-tag --yes || true
-          gh release create modules --target "$GITHUB_SHA" --title "Modules of $(date -u +%F), ${GITHUB_SHA::7}" --notes "The newest state of every module. In the panel, open Modules and choose Import from an address, or download a zip and upload it." zips/*.zip
+          gh release create modules --target "$GITHUB_SHA" --title "Modules of $(date -u +%F), ${GITHUB_SHA::7}" --notes "The newest state of every module. In the panel, open Modules and choose Import from addresses, or download a zip and upload it." zips/*.zip
