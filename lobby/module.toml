@@ -8,4 +8,5 @@ build      = "26.3-26.60"         # Pumpkin 0.2.2 is its last release for Minecr
 memory     = "1G"
 slots      = 200
 persistent = true
+lobby      = true                 # players land here; the network takes it as its lobby while it has none
 managed    = ["pumpkin.toml", "plugins/*.wasm"]

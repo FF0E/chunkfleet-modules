@@ -12,7 +12,7 @@ The servers of a Minecraft network that [Chunkfleet](https://github.com/FF0E/chu
 | `smp-fabric` | A survival world on Fabric | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/smp-fabric.zip |
 | `smp-pumpkin` | A survival world on Pumpkin, which is in early development | https://github.com/FF0E/chunkfleet-modules/releases/latest/download/smp-pumpkin.zip |
 
-In the panel, open Modules, choose Import from addresses and paste the links, all seven at once if you like, in any order. The links always give the newest state of `main`: GitHub zips every module again a minute after each push.
+In the panel, open Modules, choose Import from addresses and paste the links, all seven at once if you like, in any order. Then switch each module on, on its own page, Velocity first. The lobby says in its `module.toml` that it is one, so the network takes it as its lobby by itself. The links always give the newest state of `main`: GitHub zips every module again a minute after each push.
 
 ## What is official and what is ours
 
